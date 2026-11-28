@@ -1,0 +1,67 @@
+services:
+  # 1. Backend REST API (Node.js + Express + MongoDB Atlas)
+  - type: web
+    name: aegis-volopay-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: MONGODB_URI
+        sync: false # Paste your MongoDB Atlas URI in Render dashboard
+      - key: API_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
+
+  # 2. Remote MCP Server (Streamable HTTP at /mcp)
+  - type: web
+    name: aegis-volopay-mcp
+    runtime: node
+    rootDir: mcp-server
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: BACKEND_URL
+        fromService:
+          type: web
+          name: aegis-volopay-backend
+          property: url
+      - key: API_SECRET_KEY
+        fromService:
+          type: web
+          name: aegis-volopay-backend
+          envVarKey: API_SECRET_KEY
+
+  # 3. React + Tailwind Dashboard (Static Site)
+  - type: web
+    name: aegis-volopay-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: aegis-volopay-backend
+          property: url
+      - key: VITE_API_KEY
+        fromService:
+          type: web
+          name: aegis-volopay-backend
+          envVarKey: API_SECRET_KEY
