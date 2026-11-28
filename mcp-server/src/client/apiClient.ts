@@ -2,7 +2,8 @@ import axios, { AxiosInstance } from 'axios';
 import dotenv from 'dotenv';
 dotenv.config();
 
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:4000';
+const rawBackendUrl = process.env.BACKEND_URL || 'http://localhost:4000';
+const BACKEND_URL = /^https?:\/\//i.test(rawBackendUrl) ? rawBackendUrl : `https://${rawBackendUrl}`;
 const API_SECRET_KEY = process.env.API_SECRET_KEY || '';
 
 const client: AxiosInstance = axios.create({

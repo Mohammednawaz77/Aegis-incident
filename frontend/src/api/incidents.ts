@@ -1,7 +1,8 @@
 import axios from 'axios';
 import type { ListResponse, SingleResponse } from '../types/incident';
 
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const rawBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const BASE_URL = /^https?:\/\//i.test(rawBaseUrl) ? rawBaseUrl : `https://${rawBaseUrl}`;
 const API_KEY = import.meta.env.VITE_API_KEY || 'change-me-to-a-random-32-char-secret';
 
 const api = axios.create({

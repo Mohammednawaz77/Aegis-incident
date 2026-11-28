@@ -36,7 +36,7 @@ services:
         fromService:
           type: web
           name: aegis-volopay-backend
-          property: url
+          envVarKey: RENDER_EXTERNAL_URL
       - key: API_SECRET_KEY
         fromService:
           type: web
@@ -59,7 +59,7 @@ services:
         fromService:
           type: web
           name: aegis-volopay-backend
-          property: url
+          envVarKey: RENDER_EXTERNAL_URL
       - key: VITE_API_KEY
         fromService:
           type: web
